@@ -8,8 +8,8 @@ export async function syncUser(req: Request, res: Response) {
     const { email, name, imageUrl } = req.body;
     if (!email || !name || !imageUrl) {
       return res
-        .status(404)
-        .json({ error: "Email,name, and imageurl are required" });
+        .status(400)
+        .json({ error: "Email, name, and imageurl are required" });
     }
     const user = await queries.upsertUser({
       id: userId,
