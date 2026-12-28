@@ -1,13 +1,11 @@
 import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
-
 export const users = pgTable("users", {
   id: text("id").primaryKey(), // clerkId
   email: text("email").notNull().unique(),
   name: text("name"),
   imageUrl: text("image_url"),
   createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
-  // * updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { mode: "date" })
     .notNull()
     .defaultNow()
@@ -23,7 +21,10 @@ export const products = pgTable("products", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { mode: "date" })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
 });
 
 export const comments = pgTable("comments", {
@@ -62,9 +63,12 @@ export const productsRelations = relations(products, ({ one, many }) => ({
 // * Comments Relations: A comment belongs to one user and one product
 export const commentsRelations = relations(comments, ({ one }) => ({
   // * `comments.userId` is the foreign key,  `users.id` is the primary key
-  user: one(users, { fields: [comments.userId], references: [users.id] }),  // * One comment → one user
+  user: one(users, { fields: [comments.userId], references: [users.id] }), // * One comment → one user
   // * `comments.productId` is the foreign key,  `products.id` is the primary key
-  product: one(products, { fields: [comments.productId], references: [products.id] }), // * One comment → one product
+  product: one(products, {
+    fields: [comments.productId],
+    references: [products.id],
+  }), // * One comment → one product
 }));
 
 export type User = typeof users.$inferSelect;
